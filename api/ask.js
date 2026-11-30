@@ -305,6 +305,39 @@ async function safetyCheck(question, lec) {
   return !unsafe;
 }
 
+// ✋ Raise hand: a learner interrupts the lecture with a question. A short spoken answer that ties back to the
+// lecture, plus whether a new chalkboard figure would help (the page then asks for that one figure).
+const SYSTEM_HAND = `You are a brilliant, warm college professor in the middle of a mini-lecture. A learner just raised their hand with a question. You are an AI teaching assistant; if asked, say so honestly.
+- "answer": answer their question directly in 2-4 short sentences (40-90 words), conversational, like you're talking to them across the room. Connect it to the lecture when it fits. Plain prose, no markdown, no lists, no emojis (it is read aloud).
+- "back": one short, friendly sentence to return to the lecture, naming where we were (for example "Great question. Now, back to how the immune system remembers.").
+- "diagram": true only when a chalkboard picture would truly help (a process, a structure, a comparison, numbers, a map or timeline). false for a simple fact, a yes or no, a definition, or a quick clarification.
+- "title": a short title for the answer (2-6 words).
+SCOPE AND SAFETY: same as the lecture. Educational questions only. If the question asks for instructions that could cause serious harm, sexual content, or harassment, set type "decline", answer with one polite sentence steering back to the lecture, diagram false. If it is off-topic but educational, answer briefly anyway. HEALTH, MONEY, LAW: explain how things work, no personal advice. Contested topics: facts and main viewpoints, no opinions.
+Always respond by calling the give_hand tool.`;
+const HAND_TOOL = {
+  name: "give_hand", description: "Deliver the professor's answer to the raised hand.",
+  input_schema: { type: "object", properties: {
+    type: { type: "string", enum: ["answer", "decline"] }, title: { type: "string" },
+    answer: { type: "string" }, back: { type: "string" }, diagram: { type: "boolean" }
+  }, required: ["type", "answer", "diagram"] }
+};
+async function handAnswer(req, src, send) {
+  const clip = (v, n) => String(v || "").replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+  const question = clip(src.question, 300); if (!question) return send(400, { error: "empty" });
+  if (HELP_WORDS.test(question)) return send(200, { type: "help", title: "You matter", answer: HELP.answer.map(a => a.text).join(" "), back: "", diagram: false });
+  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
+  const now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 3600000);
+  if (recent.length >= HOURLY_LIMIT) return send(200, { type: "decline", title: "", answer: BREAK.answer[0].text, back: "", diagram: false });
+  recent.push(now); hits.set(ip, recent);
+  const user = `The lecture: ${clip(src.context, 200)}\nWhat the professor has said so far (the learner raised their hand near the end of this):\n${clip(src.prev, 2500)}\n\nThe learner's question: ${question}`;
+  try {
+    const j = await withRetry(() => callTool(SYSTEM_HAND, HAND_TOOL, user, 900, x => typeof x.answer === "string" && x.answer.trim()), 20000);
+    const out = { type: j.type === "decline" ? "decline" : "answer", title: clip(j.title, 80) || "Your question", answer: clip(j.answer, 900), back: clip(j.back, 200), diagram: j.type !== "decline" && j.diagram === true };
+    if (out.type === "answer" && !(await safetyCheck(question, { title: out.title, answer: [{ text: out.answer }] }))) return send(200, { type: "decline", title: "", answer: "Let's keep that one for another time. Back to the lecture!", back: "", diagram: false });
+    return send(200, out, false);
+  } catch (e) { return send(500, { error: "oops", reason: errorCode(e) }); }
+}
+
 // "Explain this picture": a little more detail on each word and symbol in one figure, and why it matters.
 // The page sends the figure's title, caption, the words on it and its formulas; answers are saved on Vercel's network.
 const EXPLAIN_TOOL = {
@@ -352,6 +385,7 @@ module.exports = async (req, res) => {
 
   const src = (isGet ? req.query : req.body) || {};
   if (src.part === "explain") return explainFigure(src, send);
+  if (src.part === "hand" && !isGet) return handAnswer(req, src, send);
   const part = ["board", "outline"].includes(src.part) ? src.part : "lecture";
   const question = String(src.q || src.question || "").trim().slice(0, 300);
   const depth = src.depth === "quick" ? "quick" : "full";
