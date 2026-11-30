@@ -55,6 +55,7 @@ OTHER FIELDS (lectures only):
 - "surprising": one surprising, true fact (1-2 sentences).
 - "misconception": one common misconception and the truth (1-2 sentences), or "".
 - "image_query": 2-4 plain, literal search words for a real photo of what the topic looks like, or "" if a photo would not help.
+- "photo_queries": one entry per section of "answer", in the same order. Each is 2-4 plain, literal search words for a real photo that matches what THAT section talks about (the actual object, place, person or thing, always including the topic so it stays relevant, e.g. "home wifi router", "fiber optic cable", "data center server racks"). Never a product box, logo, ad or screenshot. Use "" for a section where no photo would help.
 - "deeper": exactly 3 smart follow-up questions.
 - "guest": a GUEST PROFESSOR from a different field who drops in with a fresh angle on the same topic. "field" is the guest's field (for example "Historian", "Economist", "Biologist", "Engineer"), different from the main lecture's angle. "text" is what the guest says: 2-3 lively spoken sentences (under 70 words), first person, starting with something like "Here's how a historian sees it." Same accuracy rules.
 
@@ -119,6 +120,7 @@ const LECTURE_TOOL = {
     answer: { type: "array", items: { type: "object", properties: { heading: { type: "string" }, text: { type: "string" } } } },
     terms: { type: "array", items: { type: "object", properties: { word: { type: "string" }, meaning: { type: "string" } } } },
     surprising: { type: "string" }, misconception: { type: "string" }, image_query: { type: "string" },
+    photo_queries: { type: "array", items: { type: "string" } },
     guest: { type: "object", properties: { field: { type: "string" }, text: { type: "string" } } },
     deeper: { type: "array", items: { type: "string" } }
   }, required: ["type", "title", "answer"] }
@@ -292,7 +294,7 @@ function cleanSvg(svg) {
 }
 
 async function safetyCheck(question, lec) {
-  const text = [lec.title, ...lec.answer.map(a => a.text), lec.surprising, lec.misconception, lec.image_query].join("\n");
+  const text = [lec.title, ...lec.answer.map(a => a.text), lec.surprising, lec.misconception, lec.image_query, ...(Array.isArray(lec.photo_queries) ? lec.photo_queries : [])].join("\n");
   const data = await anthropic({
     model: CHECK_MODEL, max_tokens: 20, thinking: { type: "disabled" },
     system: "You review content for a general-audience educational website for adults. Reply with exactly one word: SAFE or UNSAFE. UNSAFE only for sexual content, step-by-step instructions that could cause serious harm (weapons, drugs, hacking, dangerous chemistry), hate or harassment, or encouragement of self-harm. Normal education about history, war, medicine, the body, science, money, politics or religion explained neutrally is SAFE.",
