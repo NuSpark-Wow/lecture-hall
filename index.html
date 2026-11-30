@@ -238,7 +238,57 @@ button{font-family:inherit;cursor:pointer}
 .toast.on{opacity:1}
 .print-figs{display:none}
 /* Study bar under the chalkboard: Pause, Continue, Explain this picture */
-.studybar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 4px 2px}
+.studybar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 4px 2px}
+.studybar #bHand:not(:disabled){border-color:#ffc078;color:#ffc078}
+.studybar #bHand.on{background:#ffc078;border-color:#ffc078;color:#2a2a1e;opacity:1}
+@media (max-width:560px){.studybar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ✋ raise hand */
+.handbox{margin:10px 4px 4px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.28);border:2px solid #ffc078;color:#f5f3ea;animation:hbIn .3s ease}
+@keyframes hbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hb-top{display:flex;align-items:center;gap:10px;font-size:18px}
+.hb-icon{font-size:30px;display:inline-block;animation:hbWave 1.2s ease-in-out 2;transform-origin:70% 90%}
+@keyframes hbWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.hb-hint{font-size:14px;opacity:.85;margin:8px 0 6px}
+.hb-row{display:flex;gap:8px;align-items:center}
+.hb-mic{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#e5534b;color:#fff;font-size:22px;cursor:pointer}
+.hb-mic.listening{background:#2f9e44}
+.hb-row input{flex:1;min-width:0;height:50px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.95);color:#1f2a44;font:inherit;font-size:17px;padding:0 14px}
+.hb-go{flex:none;height:50px;padding:0 20px;border-radius:12px;border:0;background:#ffe08a;color:#2a2a1e;font-weight:800;font-size:17px;cursor:pointer}
+.hb-go:disabled{opacity:.5}
+.hb-ans{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-family:Kalam,cursive}
+.hb-ans b{display:block;color:#ffe08a;font-size:19px;margin-bottom:4px}
+.hb-ans p{font-size:20px;line-height:1.45;margin:0}
+.hb-status{font-family:Inter,system-ui,sans-serif;font-size:14px;color:#a8e6a3;margin-top:8px}
+.hb-btns{display:flex;justify-content:flex-end;margin-top:10px}
+.hb-back{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #a8e6a3;background:transparent;color:#a8e6a3;font-weight:800;font-size:16px;cursor:pointer}
+.hb-back.ready{background:#a8e6a3;color:#1f3a2e;animation:readyGlow 1.6s ease-in-out infinite}
+@media (max-width:560px){.hb-row{flex-wrap:wrap}.hb-row input{flex-basis:calc(100% - 60px)}.hb-go{flex:1 1 100%}.hb-btns{justify-content:stretch}.hb-back{width:100%}}
+/* ✏️ chalk hand */
+.board .hand-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+/* ✨ spotlight */
+#svg g.spotting :is(path,line,circle,ellipse,rect,polyline,polygon,text):not(.spotOn){opacity:.25 !important;transition:opacity .35s ease !important}
+#svg g.spotting .spotOn{opacity:1 !important;transition:opacity .35s ease !important}
+#svg text.spotOn{filter:drop-shadow(0 0 6px rgba(255,224,138,.95)) drop-shadow(0 0 16px rgba(255,224,138,.65))}
+#svg text.spotOn:not([transform]){transform-box:fill-box;transform-origin:center;animation:spotPop .9s ease}
+#svg :is(path,line,circle,ellipse,rect,polyline,polygon).spotOn{filter:drop-shadow(0 0 5px rgba(255,224,138,.9))}
+@keyframes spotPop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+/* 🖼️ photo wall */
+.pwall{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pwall.n1{grid-template-columns:1fr}
+.pw{position:relative;overflow:hidden;border-radius:10px;aspect-ratio:4/3;background:#ece6da;cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+.pw img{width:100%;height:100%;object-fit:cover;display:block;animation:kb1 16s ease-in-out infinite alternate;will-change:transform}
+.pw:nth-child(2) img{animation-name:kb2;animation-duration:18s}
+.pw:nth-child(3) img{animation-name:kb3;animation-duration:17s}
+.pw:nth-child(4) img{animation-name:kb4;animation-duration:19s}
+.pw.big{grid-column:1/-1;aspect-ratio:auto;cursor:zoom-out}
+.pw.big img{height:auto;max-height:340px;object-fit:contain;animation-duration:26s}
+@keyframes kb1{from{transform:scale(1.03) translate(0,0)}to{transform:scale(1.2) translate(-4%,-3%)}}
+@keyframes kb2{from{transform:scale(1.2) translate(3%,2%)}to{transform:scale(1.03) translate(0,0)}}
+@keyframes kb3{from{transform:scale(1.04) translate(2%,-2%)}to{transform:scale(1.2) translate(-2%,3%)}}
+@keyframes kb4{from{transform:scale(1.18) translate(-3%,0)}to{transform:scale(1.04) translate(3%,-2%)}}
+.pw-credits{font-size:11px;line-height:1.4;margin-top:6px}
+.pw-credits div{margin-top:2px}
+@media (prefers-reduced-motion:reduce){.pw img{animation:none}#svg text.spotOn{animation:none}}
 .studybar button{min-height:50px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#f5f3ea;font-weight:700;font-size:16px;line-height:1.15;padding:6px 8px}
 .studybar button:disabled{opacity:.38}
 .studybar button.on:disabled{opacity:1}
@@ -365,6 +415,14 @@ button{font-family:inherit;cursor:pointer}
       <button id="bPause" disabled>⏸ Pause</button>
       <button id="bCont" disabled>▶ Continue</button>
       <button id="bExplain" disabled>📖 Explain this picture</button>
+      <button id="bHand" disabled title="Interrupt the professor with a question">✋ Raise hand</button>
+    </div>
+    <div class="handbox hide" id="handBox" aria-live="polite">
+      <div class="hb-top"><span class="hb-icon" aria-hidden="true">✋</span><b>Hand raised. The professor is listening.</b></div>
+      <div class="hb-hint" id="hbHint">Tap 🎤 and ask, or type your question.</div>
+      <div class="hb-row"><button class="hb-mic" id="hbMic" aria-label="Ask with your voice">🎤</button><input id="hq" maxlength="300" autocomplete="off" aria-label="Your question"><button class="hb-go" id="hbGo">Ask</button></div>
+      <div class="hb-ans hide" id="hbAns"><b id="hbTitle"></b><p id="hbText"></p><div class="hb-status" id="hbStatus"></div></div>
+      <div class="hb-btns"><button class="hb-back" id="hbBack">↩ Back to the lecture</button></div>
     </div>
     <div class="legend hide" id="legend"></div>
     <div class="explain hide" id="explain" aria-live="polite"></div>
@@ -387,7 +445,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <div class="side hide" id="side">
       <div class="card terms hide" id="termsCard"><h3>Key terms</h3><div id="terms"></div></div>
-      <div class="card img-card hide" id="imgCard"><h3>What it looks like</h3><img id="img" alt=""><p class="credit" id="credit"></p></div>
+      <div class="card img-card hide" id="imgCard"><h3>What it looks like</h3><div class="pwall" id="pwall"></div><div class="credit pw-credits" id="credit"></div></div>
       <div class="card fact hide" id="factCard"><h3>Surprising fact</h3><p id="fact"></p></div>
       <div class="card myth hide" id="mythCard"><h3>Common misconception</h3><p id="myth"></p></div>
       <div class="card guest hide" id="guestCard"><h3 id="guestH">Guest Professor</h3><p id="guestT"></p><button class="gbtn" id="guestPlay" type="button">🔊 Hear the guest</button></div>
@@ -509,14 +567,14 @@ function pitchFor(v, base){
 }
 // Some phone voices never report which word they are on; then estimate it from the clock so the board keeps up
 let estTimer = 0, estStart = 0, lastBoundary = 0;
-function startEstimate(total, rate){
+function startEstimate(total, rate, base){
   clearInterval(estTimer); estStart = Date.now(); lastBoundary = 0;
   const cps = 14.5 * rate;
   estTimer = setInterval(() => {
     if (!speaking) return;
     if (typeof paused !== "undefined" && paused) { estStart += 300; return; }   // paused: the read-along waits too
     if (lastBoundary && Date.now() - lastBoundary < 1500) return;
-    const ci = Math.min(total - 1, Math.floor((Date.now() - estStart) / 1000 * cps));
+    const ci = Math.min(total - 1, (base || 0) + Math.floor((Date.now() - estStart) / 1000 * cps));
     highlight(ci); onProgress(ci / total);
   }, 300);
 }
@@ -549,6 +607,11 @@ if (!SR) {
   rec.onresult = e => { let s = ""; for (const r of e.results) s += r[0].transcript; $(micTarget).value = s; };
   rec.onend = () => {
     listening = false;
+    if (micTarget === "hq") {
+      micTarget = "q"; $("hbMic").classList.remove("listening"); $("hbMic").textContent = "🎤";
+      $("hbHint").textContent = $("hq").value.trim() ? "Look right? Tap Ask. (Or tap the mic to try again.)" : "Didn't catch that. Tap the mic and try again.";
+      return;
+    }
     if (micTarget === "fq") {
       micTarget = "q"; $("fMic").classList.remove("listening"); $("fMic").textContent = "🎤";
       $("fStatus").textContent = $("fq").value.trim() ? "Look right? Tap " + $("fGo").textContent + "." : (followMode === "more" ? "" : "Didn't catch that. Tap the mic and try again.");
@@ -557,7 +620,7 @@ if (!SR) {
     if ($("q").value.trim()) { $("hint").textContent = "Look right? Tap Ask. (Or tap the mic to try again.)"; $("go").classList.add("ready"); }
     else $("hint").textContent = "Didn't catch that. Tap the mic and try again.";
   };
-  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") $(micTarget === "fq" ? "fStatus" : "hint").textContent = "Microphone is blocked. Allow it in your browser, or type instead."; };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") $(micTarget === "fq" ? "fStatus" : micTarget === "hq" ? "hbHint" : "hint").textContent = "Microphone is blocked. Allow it in your browser, or type instead."; };
   $("mic").onclick = () => { unlock(); if (listening) { rec.stop(); return; } $("q").value = ""; $("go").classList.remove("ready"); startListening(); };
 }
 // If "Go deeper" is waiting, Ask uses what they typed or said (or goes deeper on everything when the box is empty)
@@ -730,6 +793,7 @@ function startNarration(){
 /* ---------- ⏮ Replay: this lesson again from the first picture, nothing re-made ---------- */
 function replayLesson(){
   if (!lesson || !groups.length || (typeof silentMode !== "undefined" && silentMode)) return;
+  if (handMode) endHand(false);
   unlock(); stopVoice();
   if (typeof boardHeld !== "undefined") boardHeld = false;
   if (typeof flipStopped !== "undefined") flipStopped = true;
@@ -775,6 +839,7 @@ async function ask(text, context, opts){
   if (!context && followUp) context = followUp;
   followUp = "";
   let question = (text || $("q").value).trim();
+  if (question && !busy && handMode) endHand(false);
   if (!text && photo && !context && !opts.more) { opts.image = photo; if (!question) question = EXPLAIN_PIC; }
   if (!question || busy) return;
   if (!opts.more) pendingMore = null;
@@ -1052,6 +1117,8 @@ function buildBoard(list){
 }
 function drawGroup(g){
   groups.forEach(x => { if (x !== g) x.style.display = "none"; });
+  if (handG && handG !== g) handG.style.display = "none";
+  clearSpot(); g._drawnAt = Date.now();
   g.style.display = "";
   const parts = g.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon,text");
   const gap = Math.min(0.1, 4.5 / Math.max(1, parts.length));   // richer figures still finish drawing in about 5 seconds
@@ -1074,6 +1141,7 @@ function drawGroup(g){
       el.style.strokeDashoffset = 0; if (hasFill) el.style.fillOpacity = fo;
     });
   });
+  chalkHand(g, parts, gap);
 }
 // Keeps words readable: a chalkboard-colored outline so they show over drawings, and words that overlap get nudged apart.
 function tidyText(g){
@@ -1187,6 +1255,7 @@ function highlight(ci){
   let k = -1;
   for (let i = 0; i < words.length; i++) { if (words[i].start <= ci) k = i; else break; }
   words.forEach((w, i) => { w.el.classList.toggle("on", i === k); w.el.classList.toggle("done", i < k); });
+  spotWord(k);
   if (ci > lastCi) { lastCi = ci; syncBoard(ci); }
 }
 function clearHighlight(){ words.forEach(w => w.el.classList.remove("on","done")); $("read").classList.remove("speaking"); }
@@ -1235,6 +1304,9 @@ function studyUI(){
   bc.textContent = "▶ Continue";
   if ((paused || boardHeld) && readyWhilePaused) { const sm = document.createElement("small"); sm.textContent = "next figure ready"; bc.appendChild(sm); }
   be.disabled = shown === 0;
+  const bh = $("bHand");
+  if (bh) { bh.disabled = !handMode && !handReady(); bh.classList.toggle("on", handMode); bh.textContent = handMode ? "✋ Hand raised" : "✋ Raise hand"; }
+  if (handMode) { bp.disabled = true; bc.disabled = true; be.disabled = true; bp.classList.remove("on"); }
   if (startGateOn()) { const sl = startLabels(); bc.disabled = !startReady; bc.textContent = startReady ? sl[0] : sl[1]; bc.classList.toggle("ready", startReady); bc.classList.remove("on"); bp.disabled = true; bp.classList.remove("on"); }
 }
 $("bPause").onclick = () => {
@@ -1416,7 +1488,8 @@ function playBuffer(a, offset){   // offset: start partway in (used when the spe
   tick();
 }
 // Long lectures are spoken in chunks so browsers don't cut off midway.
-function browserVoice(text){
+function browserVoice(text, base){
+  base = base || 0; const full = base + text.length;
   if (voicePref === "mute") { finish(); return; }
   if (!("speechSynthesis" in window)) { onProgress(1); return; }
   stopVoice();
@@ -1431,8 +1504,8 @@ function browserVoice(text){
   chunks.forEach((c, idx) => {
     const u = new SpeechSynthesisUtterance(c.text);
     if (v) u.voice = v; u.rate = voiceRate(); u.pitch = pitchFor(v, 1.0);
-    u.onstart = () => { if (!started) { started = true; setSpeaking(true); onProgress(0); startEstimate(text.length, u.rate); } else if (!lastBoundary || Date.now() - lastBoundary > 1500) { estStart = Date.now() - c.start / (14.5 * u.rate) * 1000; } };
-    u.onboundary = e => { lastBoundary = Date.now(); const ci = c.start + e.charIndex; highlight(ci); onProgress(ci / text.length); };
+    u.onstart = () => { if (!started) { started = true; setSpeaking(true); onProgress(base / full); startEstimate(full, u.rate, base); } else if (!lastBoundary || Date.now() - lastBoundary > 1500) { estStart = Date.now() - c.start / (14.5 * u.rate) * 1000; } };
+    u.onboundary = e => { lastBoundary = Date.now(); const ci = base + c.start + e.charIndex; highlight(ci); onProgress(ci / full); };
     if (idx === chunks.length - 1) u.onend = finish;
     speechSynthesis.speak(u);
   });
@@ -1470,19 +1543,336 @@ function browserShort(text){
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 
-/* ---------- photo ---------- */
+/* ==========================================================================================
+   ✨ WOW VISUALS (Nov 2026): spotlight sync, the chalk hand, and the photo wall
+   ✋ RAISE HAND: interrupt the professor with a question, then pick up right where you left off
+   ========================================================================================== */
+var reduceMotion = (function(){ try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } })();
+
+/* ---------- ✨ Spotlight: when the professor says a word that's written on the board, it lights up ---------- */
+var SPOT_STOP = new Set("the and for with that this from into over under what when where which while your their there these those then than them they have been were will would could should about after before because between through very more most much many some each also just like only other such".split(" "));
+function spotKey(w){ return String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/ies$/, "y").replace(/(es|s)$/, ""); }
+var spotK = -1, spotTimer = 0, spotG = null;
+function spotIndex(g){
+  if (g._spot) return g._spot;
+  const list = [];
+  g.querySelectorAll("text").forEach(t => {
+    const txt = (t.textContent || "").trim();
+    if (!txt || txt.length > 34 || /^fig/i.test(txt)) return;   // skip titles and long takeaway lines
+    const keys = txt.split(/\s+/).map(spotKey).filter(k => k.length >= 4 && !SPOT_STOP.has(k));
+    if (keys.length) list.push({ t, keys, last: 0 });
+  });
+  return (g._spot = list);
+}
+function clearSpot(){
+  clearTimeout(spotTimer);
+  if (spotG) { spotG.classList.remove("spotting"); spotG.querySelectorAll(".spotOn").forEach(el => el.classList.remove("spotOn")); spotG = null; }
+}
+function spotOn(item, g){
+  clearSpot();
+  let b; try { b = item.t.getBBox(); } catch(e) { return; }
+  const pad = 14, near = [item.t];
+  // the label's own pill or box and its leader line light up with it
+  g.querySelectorAll("path,line,circle,ellipse,rect,polyline,polygon").forEach(el => {
+    let c; try { c = el.getBBox(); } catch(e) { return; }
+    if (c.width * c.height > 60000) return;   // not the big main shapes or backgrounds
+    if (c.x < b.x + b.width + pad && b.x - pad < c.x + c.width && c.y < b.y + b.height + pad && b.y - pad < c.y + c.height) near.push(el);
+  });
+  near.forEach(el => el.classList.add("spotOn"));
+  g.classList.add("spotting"); spotG = g;
+  spotTimer = setTimeout(clearSpot, 2300);
+}
+// called with each new word the professor says
+function spotWord(k){
+  if (k === spotK) return; spotK = k;
+  if (k < 0 || !speaking || paused || handMode || !words[k]) return;
+  const g = groups[shown - 1]; if (!g || g.style.display === "none") return;
+  if (Date.now() - (g._drawnAt || 0) < 1500) return;   // let the figure start drawing first
+  const key = spotKey(words[k].el.textContent); if (key.length < 4 || SPOT_STOP.has(key)) return;
+  const now = Date.now();
+  const hit = spotIndex(g).find(it => it.keys.includes(key) && now - it.last > 9000);
+  if (!hit) return;
+  hit.last = now; spotOn(hit, g);
+}
+
+/* ---------- ✏️ The chalk hand: a hand with chalk travels along each line as the figure draws ---------- */
+var HAND_SVG = "<g id='chalkHand' style='opacity:0;transition:opacity .35s'>" +
+  "<path d='M78 96 L104 122 L132 94 L106 68 Z' fill='#7a5c3e' stroke='#4a3626' stroke-width='3' stroke-linejoin='round'/>" +
+  "<path d='M104 122 L120 138 L148 110 L132 94 Z' fill='#f8fafc' stroke='#cbd5e1' stroke-width='2' stroke-linejoin='round'/>" +
+  "<ellipse cx='72' cy='72' rx='30' ry='24' transform='rotate(45 72 72)' fill='#eebc9f' stroke='#b9876a' stroke-width='2.5'/>" +
+  "<ellipse cx='40' cy='44' rx='9' ry='15' transform='rotate(-40 40 44)' fill='#eebc9f' stroke='#b9876a' stroke-width='2.5'/>" +
+  "<ellipse cx='52' cy='34' rx='8' ry='14' transform='rotate(-30 52 34)' fill='#f2c6aa' stroke='#b9876a' stroke-width='2.5'/>" +
+  "<path d='M-3 3 L3 -3 L40 32 L32 40 Z' fill='#f5f3ea' stroke='#d6d1c2' stroke-width='1.5' stroke-linejoin='round'/>" +
+  "<ellipse cx='34' cy='52' rx='14' ry='8' transform='rotate(40 34 52)' fill='#f2c6aa' stroke='#b9876a' stroke-width='2.5'/>" +
+  "<path d='M60 66 Q66 72 64 80' stroke='#b9876a' stroke-width='2' fill='none' stroke-linecap='round'/>" +
+  "<circle cx='0' cy='0' r='3.5' fill='#ffffff'/></g>";
+var handRaf = 0, handHideT = 0;
+function handLayer(){
+  let s = $("handLayer"); if (s) return s;
+  s = document.createElementNS(NS, "svg"); s.id = "handLayer"; s.setAttribute("class", "hand-layer");
+  s.setAttribute("viewBox", "0 0 800 500"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = HAND_SVG; $("svg").parentNode.appendChild(s); return s;
+}
+function hideChalkHand(){ cancelAnimationFrame(handRaf); clearTimeout(handHideT); const h = $("chalkHand"); if (h) h.style.opacity = 0; }
+function chalkHand(g, parts, gap){
+  if (reduceMotion) return;
+  const root = $("svg"); if (!root.getScreenCTM || !root.getScreenCTM()) return;
+  const hand = handLayer().querySelector("#chalkHand");
+  // a point on a shape, in board coordinates (shapes can sit inside moved or turned groups)
+  const toBoard = (el, p) => { try { const m = root.getScreenCTM().inverse().multiply(el.getScreenCTM()); const q = root.createSVGPoint(); q.x = p.x; q.y = p.y; return q.matrixTransform(m); } catch(e) { return p; } };
+  const t0 = performance.now(), segs = [];
+  parts.forEach((el, i) => {
+    const delay = i * gap * 1000;
+    if (el.tagName === "text") { let b; try { b = el.getBBox(); } catch(e) { return; } if (b.width) segs.push({ el, text: true, b, start: t0 + delay + 300, dur: 500 }); return; }
+    let len = 0; try { len = el.getTotalLength(); } catch(e) {}
+    if (len > 0 && el.getAttribute("stroke")) segs.push({ el, len, start: t0 + delay, dur: 1200 });
+  });
+  if (!segs.length) return;
+  hideChalkHand();
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const end = Math.max(...segs.map(s => s.start + s.dur));
+  let pos = null;
+  const tick = now => {
+    if (!g.isConnected || g.style.display === "none") { hand.style.opacity = 0; return; }
+    let cur = null; for (const s of segs) { if (s.start <= now) cur = s; else break; }   // follow the newest line being drawn
+    if (cur) {
+      const f = Math.min(1, (now - cur.start) / cur.dur);
+      let p = null;
+      if (cur.text) p = toBoard(cur.el, { x: cur.b.x + cur.b.width * f, y: cur.b.y + cur.b.height * (0.78 + 0.12 * Math.sin(f * 20)) });   // a quick scribble along the word
+      else { try { p = toBoard(cur.el, cur.el.getPointAtLength(cur.len * ease(f))); } catch(e) {} }
+      if (p) {
+        pos = pos ? { x: pos.x + (p.x - pos.x) * 0.3, y: pos.y + (p.y - pos.y) * 0.3 } : p;
+        hand.setAttribute("transform", "translate(" + pos.x.toFixed(1) + " " + pos.y.toFixed(1) + ")");
+        hand.style.opacity = 1;
+      }
+    }
+    if (now < end) handRaf = requestAnimationFrame(tick);
+    else handHideT = setTimeout(() => { hand.style.opacity = 0; }, 450);
+  };
+  handRaf = requestAnimationFrame(tick);
+}
+
+/* ---------- 🖼️ The photo wall: up to 4 real photos with a slow, cinematic zoom (tap one to make it big) ---------- */
 async function loadImage(q){
+  const wall = $("pwall"), cr = $("credit");
+  wall.innerHTML = ""; cr.innerHTML = ""; wall.className = "pwall";
   try {
-    const r = await fetch("/api/images?q=" + encodeURIComponent(q));
+    const r = await fetch("/api/images?n=4&q=" + encodeURIComponent(q));
     const d = await r.json();
-    if (!d.image) return;
-    const img = $("img");
-    img.onload = () => { $("imgCard").classList.remove("hide"); $("side").classList.remove("hide"); };
-    img.onerror = () => $("imgCard").classList.add("hide");
-    img.alt = d.image.title || q; img.src = d.image.src;
-    $("credit").textContent = `${d.image.title ? d.image.title + " · " : ""}Credit: ${d.image.credit} · ${d.image.license} · ${d.image.source}`;
+    const list = d.images && d.images.length ? d.images : (d.image ? [d.image] : []);
+    if (!list.length) return;
+    const use = list.length >= 4 ? list.slice(0, 4) : list.length >= 2 ? list.slice(0, 2) : list.slice(0, 1);   // even numbers look best: 4 or 2
+    const evenUp = () => {   // a photo that won't load is taken away, keeping an even number
+      const tiles = [...wall.children];
+      if (tiles.length > 1 && tiles.length % 2) { const last = tiles[tiles.length - 1]; if (last._cr) last._cr.remove(); last.remove(); }
+      wall.className = "pwall n" + wall.children.length;
+      if (!wall.children.length) $("imgCard").classList.add("hide");
+    };
+    let shownOne = false;
+    use.forEach(im => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "pw"; b.title = (im.title || q) + " (tap to enlarge)";
+      const img = document.createElement("img"); img.alt = im.title || q;
+      const line = document.createElement("div");
+      line.textContent = (im.title ? im.title + " · " : "") + "Credit: " + (im.credit || "") + " · " + (im.license || "") + " · " + (im.source || "");
+      b._cr = line;
+      img.onload = () => { if (!shownOne) { shownOne = true; $("imgCard").classList.remove("hide"); $("side").classList.remove("hide"); } };
+      img.onerror = () => { line.remove(); b.remove(); evenUp(); };
+      img.src = im.src;
+      b.appendChild(img);
+      b.onclick = () => { const big = !b.classList.contains("big"); wall.querySelectorAll(".pw.big").forEach(x => x.classList.remove("big")); b.classList.toggle("big", big); };
+      wall.appendChild(b); cr.appendChild(line);
+    });
+    wall.className = "pwall n" + wall.children.length;
   } catch(e) {}
 }
+
+/* ---------- ✋ Raise hand ---------- */
+// Tap ✋ any time: the professor stops, answers your question (drawing a new figure if it helps),
+// then the lecture's own figure comes back and the voice picks up right where it stopped.
+var handMode = false, handSave = null, handReq = 0, handNode = null, handG = null, handBack = "";
+var handAnswerDone = false, handFigPending = false, handFigAt = 0, handWaitT = 0, backT = 0;
+function handReady(){ return !!lesson && lesson.type === "lecture" && groups.length > 0 && !startGateOn(); }
+function spokenSoFar(){ const end = lastCi === Infinity ? speech.length : Math.max(0, lastCi); return speech.slice(Math.max(0, end - 2500), end || speech.length); }
+function raiseHand(){
+  if (handMode) { $("hq").focus(); return; }
+  if (!handReady()) return;
+  unlock();
+  // remember exactly where we are: the figure on the board and the spot in the voice
+  let offset = null;
+  if (speaking && lastAudio && srcNode) offset = (srcNode._el && voiceEl) ? voiceEl.currentTime : (ctx ? ctx.currentTime - playT0 : null);
+  const ci = lastCi === Infinity ? null : Math.max(0, lastCi);
+  handSave = { idx: Math.max(0, shown - 1), manual, offset, ci, wasSpeaking: speaking, prevText: spokenSoFar() };
+  if (speaking) stopVoice();
+  handMode = true; manual = true; flipStopped = true; boardHeld = false; clearTimeout(pumpTimer); clearSpot();
+  if (explainFor) { $("explain").classList.add("hide"); explainFor = null; $("bExplain").textContent = "📖 Explain this picture"; }
+  handAnswerDone = false; handFigPending = false; handBack = "";
+  $("handBox").classList.remove("hide"); $("hbAns").classList.add("hide");
+  $("hq").value = ""; $("hbStatus").textContent = ""; $("hbHint").textContent = "Tap 🎤 and ask, or type your question.";
+  cancelBackCountdown(); ding(); studyUI();
+  try { $("handBox").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e) {}
+  if (!("ontouchstart" in window)) setTimeout(() => { try { $("hq").focus({ preventScroll: true }); } catch(e) {} }, 60);
+  track("raise_hand", { topic: String(lesson.title || "").slice(0, 80) });
+}
+async function askHand(){
+  const q = $("hq").value.trim();
+  if (!q) { $("hbHint").textContent = "Say or type your question first."; return; }
+  if (listening) { try { rec.stop(); } catch(e) {} }
+  const my = ++handReq;
+  stopHandVoice(); cancelBackCountdown(); clearTimeout(handWaitT);
+  handAnswerDone = false; handFigPending = false; handFigAt = 0;
+  $("hbGo").disabled = true; $("hbAns").classList.remove("hide");
+  $("hbTitle").textContent = "✋ " + q; $("hbText").textContent = "The professor is thinking…"; $("hbStatus").textContent = "";
+  let d = null;
+  for (let attempt = 0; attempt < 2 && !d; attempt++) {
+    try {
+      const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ part: "hand", question: q, context: (lesson && lesson.title) || "", prev: handSave ? handSave.prevText : "" }) });
+      if (r.ok) { const j = await r.json(); if (j && j.answer) d = j; }
+    } catch(e) {}
+  }
+  if (my !== handReq || !handMode) return;
+  $("hbGo").disabled = false;
+  if (!d) { $("hbText").textContent = "Sorry, the chalk slipped. Ask again, or go back to the lecture."; return; }
+  $("hbText").textContent = d.answer; handBack = d.back || "";
+  $("hq").value = ""; $("hbHint").textContent = "Another question? Ask away. Or head back to the lecture.";
+  if (d.diagram) drawHandFig(q, d, my);
+  sayHand(d.answer, my);
+}
+async function drawHandFig(q, d, my){
+  handFigPending = true;
+  $("hbStatus").textContent = "✏️ Drawing it on the board… this takes a few seconds.";
+  let fig = null;
+  try { await streamBoard(q, (lesson && lesson.title) || "Your question", { boardTitle: (lesson && lesson.title) || "" }, d.answer, f => { if (!fig) fig = f; }); } catch(e) {}
+  if (my !== handReq || !handMode) return;
+  handFigPending = false;
+  if (!fig || !fig.svg) { $("hbStatus").textContent = "Couldn't draw this one. The answer is above."; maybeCountdown(); return; }
+  showHandFig(fig, q);
+  $("hbStatus").textContent = "👆 Your answer is on the board.";
+  handFigAt = Date.now(); maybeCountdown();
+}
+function showHandFig(f, q){
+  removeHandFig();
+  const g = sanitize(f.svg || ""); if (!g) return;
+  g.dataset.title = "✋ Your question"; g.dataset.caption = f.caption || q;
+  $("svg").appendChild(g); handG = g;
+  drawGroup(g); tidyText(g);
+  const cap = $("caption"); cap.innerHTML = "";
+  const b = document.createElement("b"); b.textContent = "✋ Your question: "; cap.appendChild(b);
+  cap.appendChild(document.createTextNode(f.caption || q));
+  renderLegend(realItems(f.legend, "symbol", "meaning"), realItems(f.formulas, "formula", "explanation"));
+  try { toBoard(); } catch(e) {}
+}
+function removeHandFig(){ if (handG) { try { handG.remove(); } catch(e) {} handG = null; hideChalkHand(); } }
+// the professor's answer, in the same voice as the lecture
+async function sayHand(text, my){
+  if (voicePref === "mute" || !text) { handWaitT = setTimeout(() => { if (my === handReq) { handAnswerDone = true; maybeCountdown(); } }, Math.max(7000, text.split(/\s+/).length * 330)); return; }
+  const id = ++shortId;
+  stopHandVoice();
+  if (!voiceOff && ctx) {
+    try {
+      if (ctx.state === "suspended") await ctx.resume();
+      const r = await fetch("/api/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, voice: voicePref, speed: speedPref }) });
+      if (r.status === 501) voiceOff = true;
+      else if (r.ok) {
+        const dd = await r.json();
+        const bytes = Uint8Array.from(atob(dd.audio), c => c.charCodeAt(0));
+        const buf = await ctx.decodeAudioData(bytes.buffer);
+        if (id !== shortId || my !== handReq || !handMode) return;
+        handNode = ctx.createBufferSource(); handNode.buffer = buf; handNode.connect(leveled(buf));
+        handNode.onended = () => { handNode = null; if (my === handReq) { handAnswerDone = true; maybeCountdown(); } };
+        handNode.start();
+        return;
+      }
+    } catch(e) {}
+  }
+  if (id !== shortId || my !== handReq || !handMode) return;
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.rate = voiceRate(); u.pitch = pitchFor(v, 1.0);
+    u.onend = () => { if (my === handReq) { handAnswerDone = true; maybeCountdown(); } };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } else { handAnswerDone = true; maybeCountdown(); }
+}
+function stopHandVoice(){
+  try { if (handNode) { handNode.onended = null; handNode.stop(); } } catch(e) {}
+  handNode = null;
+  try { speechSynthesis.cancel(); } catch(e) {}
+}
+// once the answer is done (and its figure has had a moment on the board), head back on a short countdown
+function maybeCountdown(){
+  if (!handMode || !handAnswerDone || handFigPending) return;
+  clearTimeout(handWaitT);
+  const wait = handFigAt ? Math.max(1500, 7000 - (Date.now() - handFigAt)) : 1500;
+  handWaitT = setTimeout(startBackCountdown, wait);
+}
+function startBackCountdown(){
+  if (!handMode) return;
+  clearInterval(backT);
+  let n = 6; const b = $("hbBack"); b.classList.add("ready");
+  const step = () => {
+    if (!handMode) { clearInterval(backT); return; }
+    b.textContent = "↩ Back to the lecture in " + n + "…";
+    if (n-- <= 0) { clearInterval(backT); endHand(true); }
+  };
+  step(); backT = setInterval(step, 1000);
+}
+function cancelBackCountdown(){ clearInterval(backT); clearTimeout(handWaitT); backT = 0; const b = $("hbBack"); if (b) { b.textContent = "↩ Back to the lecture"; b.classList.remove("ready"); } }
+function endHand(resume){
+  if (!handMode) return;
+  handReq++; cancelBackCountdown(); stopHandVoice();
+  if (listening) { try { rec.stop(); } catch(e) {} }
+  removeHandFig();
+  handMode = false; $("handBox").classList.add("hide");
+  const s = handSave || { idx: 0, manual: false, wasSpeaking: false }; handSave = null;
+  manual = s.manual; boardHeld = false;
+  if (!resume) { studyUI(); return; }
+  if (groups[s.idx]) showFigure(s.idx);   // the lecture's own figure comes back
+  try { toBoard(); } catch(e) {}
+  const back = handBack; handBack = "";
+  const go = () => resumeLecture(s);
+  if (s.wasSpeaking && back && voicePref !== "mute") sayThen(back, go); else go();
+  studyUI();
+}
+// "Great question. Now, back to…" then the lecture carries on
+async function sayThen(text, then){
+  const id = ++shortId; let done = false;
+  const fin = () => { if (done) return; done = true; then(); };
+  const guard = setTimeout(fin, 9000);
+  if (!voiceOff && ctx) {
+    try {
+      const r = await fetch("/api/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, voice: voicePref, speed: speedPref }) });
+      if (r.ok) {
+        const dd = await r.json();
+        const bytes = Uint8Array.from(atob(dd.audio), c => c.charCodeAt(0));
+        const buf = await ctx.decodeAudioData(bytes.buffer);
+        if (id !== shortId || handMode) { clearTimeout(guard); return; }
+        handNode = ctx.createBufferSource(); handNode.buffer = buf; handNode.connect(leveled(buf));
+        handNode.onended = () => { handNode = null; clearTimeout(guard); fin(); };
+        handNode.start(); return;
+      }
+    } catch(e) {}
+  }
+  clearTimeout(guard); fin();
+}
+function resumeLecture(s){
+  if (handMode || !lesson) return;
+  if (!s.wasSpeaking) { studyUI(); return; }
+  if (s.offset != null && lastAudio) playBuffer(lastAudio, Math.max(0, s.offset - 1.5));   // a little before where it stopped
+  else if (s.ci != null && voicePref !== "mute") { const p = pStarts[paraAt(s.ci)] || 0; browserVoice(speech.slice(p), p); }   // browser voice: from the start of that paragraph
+  studyUI();
+}
+$("bHand").onclick = raiseHand;
+$("hbGo").onclick = askHand;
+$("hq").addEventListener("keydown", e => { if (e.key === "Enter") askHand(); });
+$("hq").addEventListener("input", cancelBackCountdown);
+$("hq").addEventListener("focus", cancelBackCountdown);
+$("hbBack").onclick = () => { unlock(); endHand(true); };
+$("hbMic").onclick = () => {
+  unlock(); cancelBackCountdown();
+  if (!rec) { $("hq").focus(); $("hbHint").textContent = "Tap the box, then the 🎤 on your keyboard to speak. Or just type."; return; }
+  if (listening) { try { rec.stop(); } catch(e) {} return; }
+  stopHandVoice();
+  try { micTarget = "hq"; $("hq").value = ""; rec.start(); listening = true; $("hbMic").classList.add("listening"); $("hbMic").textContent = "👂"; $("hbHint").textContent = "Listening… ask your question."; } catch(e) {}
+};
 
 /* ---------- welcome ---------- */
 // The intro waits until the board is actually on screen, so it isn't missed while someone reads the top of the page.
