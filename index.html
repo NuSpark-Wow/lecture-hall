@@ -362,8 +362,9 @@ button{font-family:inherit;cursor:pointer}
     <div class="brand">The <span>Lecture Hall</span><small>Ask anything. Learn it like a class.</small></div>
     <div class="top-right">
       <div class="toggle" role="group" aria-label="Lecture length">
-        <button id="dQuick">⚡ Quick<small>1-min overview</small></button>
-        <button id="dFull" class="on">🎓 Full<small>3-min lecture</small></button>
+        <button id="dQuick">⚡ Quick<small>3 paragraphs</small></button>
+        <button id="dGeneral" class="on">📘 General<small>6 paragraphs</small></button>
+        <button id="dFull">🎓 Full<small>9 paragraphs</small></button>
       </div>
       <div class="toggle" role="group" aria-label="Choose a voice">
         <button id="vMan" class="on">🔊 Man</button>
@@ -487,7 +488,7 @@ let groups = [], shown = 0, manual = false, lastProgress = 0, boardStart = 0, bo
 let words = [], speech = "";
 let shortNode = null, shortId = 0;
 let ctx = null, srcNode = null, lastAudio = null, raf = 0, voiceOff = false, speaking = false;
-let depth = "full", course = null;
+let depth = "general", course = null;
 function track(name, data){ try { window.va("event", { name, data }); } catch(e) {} }
 function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); }
 
@@ -500,10 +501,11 @@ function renderStarters(){
 
 /* ---------- Quick vs Full ---------- */
 function setDepth(d){
-  depth = d; $("dQuick").classList.toggle("on", d === "quick"); $("dFull").classList.toggle("on", d === "full");
-  try { localStorage.setItem("lh_depth", d); } catch(e) {}
+  depth = d; $("dQuick").classList.toggle("on", d === "quick"); $("dGeneral").classList.toggle("on", d === "general"); $("dFull").classList.toggle("on", d === "full");
+  try { localStorage.setItem("lh_depth2", d); } catch(e) {}
 }
 $("dQuick").onclick = () => setDepth("quick");
+$("dGeneral").onclick = () => setDepth("general");
 $("dFull").onclick = () => setDepth("full");
 
 /* ---------- audio unlock ---------- */
@@ -709,7 +711,7 @@ function toBoard(){
 const norm = s => s.toLowerCase().replace(/[?!.,]+/g, " ").replace(/\s+/g, " ").trim();
 async function fetchPart(part, question, context, opts){
   let r;
-  if (!context && !opts.more && !opts.image) r = await fetch(`/api/ask?part=${part}&depth=${depth}&v=6&q=${encodeURIComponent(norm(question))}`);
+  if (!context && !opts.more && !opts.image) r = await fetch(`/api/ask?part=${part}&depth=${depth}&v=7&q=${encodeURIComponent(norm(question))}`);
   else r = await fetch("/api/ask", { method:"POST", headers:{ "content-type":"application/json" },
     body: JSON.stringify({ part, question, depth, context: context || "", more: !!opts.more, prev: opts.prev || "", image: opts.image || "" }) });
   const d = await r.json().catch(() => null);
@@ -718,7 +720,7 @@ async function fetchPart(part, question, context, opts){
 // Reads the figures as they stream in: one finished figure per line, shown right away.
 async function streamBoard(question, context, opts, a, onFig){
   let r;
-  if (!context && !opts.more && !opts.boardTitle) r = await fetch(`/api/ask?part=board&depth=${depth}&v=6&q=${encodeURIComponent(norm(question))}&a=${encodeURIComponent(a)}`);
+  if (!context && !opts.more && !opts.boardTitle) r = await fetch(`/api/ask?part=board&depth=${depth}&v=7&q=${encodeURIComponent(norm(question))}&a=${encodeURIComponent(a)}`);
   else r = await fetch("/api/ask", { method:"POST", headers:{ "content-type":"application/json" },
     body: JSON.stringify({ part: "board", question, depth, context: context || opts.boardTitle || "", more: !!opts.more, prev: opts.prev || "", a }) });
   if (!r.ok) throw new Error("H" + r.status);
@@ -815,6 +817,8 @@ function beginNarration(){
     if (a) playBuffer(a); else browserVoice(speech);
   });
 }
+// which chalkboard figure goes with paragraph p (of n): one each up to 6, then spread evenly
+function figFor(p, n){ if (p === Infinity) return Infinity; const f = Math.min(n, 6); return n > 0 ? Math.min(f - 1, Math.floor(p * f / n)) : 0; }
 function paraAt(ci){
   if (ci === Infinity) return Infinity;
   let p = 0; for (let i = 0; i < pStarts.length; i++) if (pStarts[i] <= ci) p = i;
@@ -822,7 +826,7 @@ function paraAt(ci){
 }
 function syncBoard(ci){
   if (manual || boardOff || !liveBoard || silentMode || !groups.length) return;
-  const want = Math.min(paraAt(ci), groups.length - 1);
+  const want = Math.min(figFor(paraAt(ci), pStarts.length), groups.length - 1);
   if (want > shown - 1) showFigure(want);
 }
 function pump(){
@@ -889,7 +893,11 @@ async function ask(text, context, opts){
   $("thinkText").textContent = "Drawing Fig. 1..."; $("thinking").classList.add("on");
   if (!silentMode) narrTimer = setTimeout(startNarration, 45000);   // safety valve if a figure is slow
   const parts = (data.answer || []).map(x => typeof x === "string" ? { heading: "", text: x } : x);
-  const a = parts.map(x => ((x.heading ? x.heading + ": " : "") + (x.text || "")).trim()).filter(Boolean).slice(0, 5).map(x => x.slice(0, 900)).join("\n");
+  const secs = parts.map(x => ((x.heading ? x.heading + ": " : "") + (x.text || "")).trim()).filter(Boolean);
+  // up to 6 chalkboard figures, spread across the paragraphs (a 9-paragraph Full lecture pairs some paragraphs)
+  const nF = Math.min(secs.length, 6), grp = Array.from({ length: nF }, () => []);
+  secs.forEach((x, i) => grp[figFor(i, secs.length)].push(x));
+  const a = grp.map(g => g.join(" ").slice(0, 1300)).join("\n");
   let total = 0;
   for (let k = 0; k < 2 && total === 0 && my === reqId; k++) {
     try { total += await streamBoard(question, context, opts, a, f => { if (my === reqId && !boardOff) addFig(f); }); }
@@ -1003,7 +1011,7 @@ $("nextPart").onclick = () => { unlock(); if (course && course.idx < course.part
 /* ---------- share + PDF + feedback ---------- */
 $("share").onclick = async () => {
   const q = lastQuestion || (lesson && lesson.title) || "";
-  const url = location.origin + "/?q=" + encodeURIComponent(q) + (depth === "quick" ? "&d=quick" : "");
+  const url = location.origin + "/?q=" + encodeURIComponent(q) + ("&d=" + depth);
   track("share", { topic: String(lesson && lesson.title || "").slice(0, 80) });
   try { if (navigator.share) { await navigator.share({ title: (lesson && lesson.title) || "The Lecture Hall", url }); return; } } catch(e) { return; }
   try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it anywhere to share."); }
@@ -1021,6 +1029,8 @@ $("guestPlay").onclick = async () => {
     const d = r.ok ? await r.json() : null;
     if (!d || !d.audio) throw new Error("no audio");
     guestAudio = new Audio("data:audio/mpeg;base64," + d.audio);
+    guestAudio.preservesPitch = true; guestAudio.mozPreservesPitch = true; guestAudio.webkitPreservesPitch = true;
+    guestAudio.playbackRate = rateNow;   // the guest follows the speed slider too
     guestAudio.onended = () => { $("guestPlay").textContent = "🔊 Hear the guest again"; guestAudio = null; };
     $("guestPlay").textContent = "⏹ Stop the guest";
     guestAudio.play();
@@ -1454,6 +1464,36 @@ function elPlay(a){
   };
   return node;
 }
+// Short clips (welcome lines, Raise Hand answers, "back to the lecture") also play through a speed-adjustable
+// player, so every voice follows the slider. Loudness levelling still applies. Returns null to play the old way.
+var clipEls = new Set();
+function clipNode(b64, buf){
+  if (!ctx || !ctx.createMediaElementSource || !b64 || !buf) return null;
+  try {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+    const el = new Audio(url); el.setAttribute("playsinline", "");
+    el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true;
+    const src = ctx.createMediaElementSource(el); src.connect(leveled(buf));
+    let backup = null;
+    const done = () => { clipEls.delete(el); try { src.disconnect(); } catch(e) {} URL.revokeObjectURL(url); };
+    const node = {
+      onended: null,
+      start(){
+        el.playbackRate = rateNow; clipEls.add(el);
+        el.onended = () => { done(); if (node.onended) node.onended(); };
+        const p = el.play();
+        if (p) p.catch(() => {   // the browser refused the player: play the old way instead
+          done();
+          try { backup = ctx.createBufferSource(); backup.buffer = buf; backup.connect(leveled(buf)); backup.onended = () => { if (node.onended) node.onended(); }; backup.start(); } catch(e) {}
+        });
+      },
+      stop(){ el.onended = null; el.pause(); done(); if (backup) { try { backup.onended = null; backup.stop(); } catch(e) {} } }
+    };
+    return node;
+  } catch(e) { return null; }
+}
+function bufNode(buf){ const n = ctx.createBufferSource(); n.buffer = buf; n.connect(leveled(buf)); return n; }
 function elHold(){ if (voiceEl && !voiceEl.paused) { voiceEl._held = true; voiceEl.pause(); } }
 function elUnhold(){ if (voiceEl && voiceEl._held) { voiceEl._held = false; voiceEl.playbackRate = rateNow; const p = voiceEl.play(); if (p) p.catch(() => {}); } }
 (function(){
@@ -1463,6 +1503,8 @@ function elUnhold(){ if (voiceEl && voiceEl._held) { voiceEl._held = false; voic
   r.addEventListener("input", () => {
     rateNow = parseFloat(r.value) || 1; if (Math.abs(rateNow - 1) < 0.03) rateNow = 1;
     if (voiceEl) voiceEl.playbackRate = rateNow;
+    clipEls.forEach(el => { try { el.playbackRate = rateNow; } catch(e) {} });   // short answers and Raise Hand replies
+    try { if (guestAudio) guestAudio.playbackRate = rateNow; } catch(e) {}        // the guest professor
     try { localStorage.setItem("lh_rate", rateNow); } catch(e) {}
     show();
   });
@@ -1503,7 +1545,7 @@ function browserVoice(text, base){
   const v = pickVoice(); let started = false;
   chunks.forEach((c, idx) => {
     const u = new SpeechSynthesisUtterance(c.text);
-    if (v) u.voice = v; u.rate = voiceRate(); u.pitch = pitchFor(v, 1.0);
+    if (v) u.voice = v; u.rate = voiceRate() * rateNow; u.pitch = pitchFor(v, 1.0);
     u.onstart = () => { if (!started) { started = true; setSpeaking(true); onProgress(base / full); startEstimate(full, u.rate, base); } else if (!lastBoundary || Date.now() - lastBoundary > 1500) { estStart = Date.now() - c.start / (14.5 * u.rate) * 1000; } };
     u.onboundary = e => { lastBoundary = Date.now(); const ci = base + c.start + e.charIndex; highlight(ci); onProgress(ci / full); };
     if (idx === chunks.length - 1) u.onend = finish;
@@ -1527,7 +1569,7 @@ async function sayShort(text){
         const bytes = Uint8Array.from(atob(d.audio), c => c.charCodeAt(0));
         const buf = await ctx.decodeAudioData(bytes.buffer);
         if (id !== shortId || speaking) return;
-        shortNode = ctx.createBufferSource(); shortNode.buffer = buf; shortNode.connect(leveled(buf)); shortNode.start();
+        shortNode = clipNode(d.audio, buf) || bufNode(buf); shortNode.start();
         return;
       }
     } catch(e) {}
@@ -1538,7 +1580,7 @@ async function sayShort(text){
 function browserShort(text){
   if (voicePref === "mute") return;
   if (!("speechSynthesis" in window) || !text) return;
-  const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.rate = voiceRate(); u.pitch = pitchFor(v, 1.0);
+  const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.rate = voiceRate() * rateNow; u.pitch = pitchFor(v, 1.0);
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
@@ -1778,7 +1820,7 @@ async function sayHand(text, my){
         const bytes = Uint8Array.from(atob(dd.audio), c => c.charCodeAt(0));
         const buf = await ctx.decodeAudioData(bytes.buffer);
         if (id !== shortId || my !== handReq || !handMode) return;
-        handNode = ctx.createBufferSource(); handNode.buffer = buf; handNode.connect(leveled(buf));
+        handNode = clipNode(dd.audio, buf) || bufNode(buf);
         handNode.onended = () => { handNode = null; if (my === handReq) { handAnswerDone = true; maybeCountdown(); } };
         handNode.start();
         return;
@@ -1787,7 +1829,7 @@ async function sayHand(text, my){
   }
   if (id !== shortId || my !== handReq || !handMode) return;
   if ("speechSynthesis" in window) {
-    const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.rate = voiceRate(); u.pitch = pitchFor(v, 1.0);
+    const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.rate = voiceRate() * rateNow; u.pitch = pitchFor(v, 1.0);
     u.onend = () => { if (my === handReq) { handAnswerDone = true; maybeCountdown(); } };
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } else { handAnswerDone = true; maybeCountdown(); }
@@ -1845,7 +1887,7 @@ async function sayThen(text, then){
         const bytes = Uint8Array.from(atob(dd.audio), c => c.charCodeAt(0));
         const buf = await ctx.decodeAudioData(bytes.buffer);
         if (id !== shortId || handMode) { clearTimeout(guard); return; }
-        handNode = ctx.createBufferSource(); handNode.buffer = buf; handNode.connect(leveled(buf));
+        handNode = clipNode(dd.audio, buf) || bufNode(buf);
         handNode.onended = () => { handNode = null; clearTimeout(guard); fin(); };
         handNode.start(); return;
       }
@@ -1903,13 +1945,13 @@ function welcome(){
 }
 
 /* ---------- start ---------- */
-try { if (localStorage.getItem("lh_depth") === "quick") depth = "quick"; } catch(e) {}
+try { const d0 = localStorage.getItem("lh_depth2"); if (["quick", "general", "full"].includes(d0)) depth = d0; } catch(e) {}
 setDepth(depth); setVoicePref(voicePref); renderStarters(); welcome();
 try { const c = JSON.parse(localStorage.getItem("lh_course") || "null"); if (c && Array.isArray(c.parts) && c.parts.length) { course = { ...c, locked: false }; renderCourse(); $("hint").textContent = "Welcome back. Tap a part above to continue your course."; } } catch(e) {}
 // A shared link (?q=...) opens that lecture right away; tap 🔊 Hear it to listen.
 const params = new URLSearchParams(location.search);
 const sq = params.get("q");
-if (sq) { if (params.get("d") === "quick") setDepth("quick"); $("q").value = sq; ask(sq, "", { silent: true }); }
+if (sq) { if (["quick", "general", "full"].includes(params.get("d"))) setDepth(params.get("d")); $("q").value = sq; ask(sq, "", { silent: true }); }
 
 /* ---------- auto-size: tell the host page how tall this tool is ---------- */
 (function(){
