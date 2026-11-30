@@ -275,6 +275,8 @@ button{font-family:inherit;cursor:pointer}
 /* 🖼️ photo wall */
 .pwall{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pwall.n1{grid-template-columns:1fr}
+.pwall.swap{animation:pwIn .7s ease}
+@keyframes pwIn{from{opacity:0}to{opacity:1}}
 .pw{position:relative;overflow:hidden;border-radius:10px;aspect-ratio:4/3;background:#ece6da;cursor:zoom-in;border:0;padding:0;display:block;width:100%}
 .pw img{width:100%;height:100%;object-fit:cover;display:block;animation:kb1 16s ease-in-out infinite alternate;will-change:transform}
 .pw:nth-child(2) img{animation-name:kb2;animation-duration:18s}
@@ -936,6 +938,7 @@ function render(opts){
   if (!isLec) { boardOff = true; clearTimeout(pumpTimer); figs = []; buildBoard([{ title: "", caption: L.type === "help" ? "You matter." : "Ask another question.", svg: blankCard() }]); showFigure(0); }
 
   ["side","termsCard","imgCard","factCard","mythCard","guestCard","deepCard"].forEach(id => $(id).classList.add("hide"));
+  photoReq++; photoSets = []; photoShown = -1;   // the last lecture's photos never show up late
   if (isLec) {
     const tb = $("terms"); tb.innerHTML = "";
     (L.terms || []).forEach(x => { if (!x || !x.word) return; const d = document.createElement("div"); d.innerHTML = "<b></b>: <span></span>"; d.querySelector("b").textContent = x.word; d.querySelector("span").textContent = x.meaning || ""; tb.appendChild(d); });
@@ -943,7 +946,7 @@ function render(opts){
     if (L.surprising) { $("fact").textContent = L.surprising; $("factCard").classList.remove("hide"); $("side").classList.remove("hide"); }
     if (L.misconception) { $("myth").textContent = L.misconception; $("mythCard").classList.remove("hide"); $("side").classList.remove("hide"); }
     if (L.guest && L.guest.text) { $("guestH").textContent = "Guest Professor" + (L.guest.field ? ": the " + L.guest.field : ""); $("guestT").textContent = L.guest.text; $("guestCard").classList.remove("hide"); $("side").classList.remove("hide"); }
-    if (L.image_query) loadImage(L.image_query);
+    startPhotos(L);   // a fresh set of photos for each section, changing with the chalkboard
 
     const row = $("deeper"); row.innerHTML = "";
     (L.deeper || []).slice(0, 3).forEach(q => { const b = document.createElement("button"); b.className = "chip"; b.textContent = q; b.onclick = () => { if (busy) return; unlock(); b.textContent = "⏳ " + q; $("fStatus").textContent = WORKING; ask(q, L.title, { scroll: true }); }; row.appendChild(b); });
@@ -1219,6 +1222,7 @@ function showFigure(i){
   if (i < 0 || i >= groups.length) return;
   drawGroup(groups[i]); tidyText(groups[i]); shown = i + 1;
   setCaption(i);
+  photoFor(i);   // the photos follow the chalkboard
   if (explainFor && explainFor !== groups[i]) { $("explain").classList.add("hide"); explainFor = null; $("bExplain").textContent = "📖 Explain this picture"; }
   updateCtrls();
 }
@@ -1695,13 +1699,49 @@ function chalkHand(g, parts, gap){
 }
 
 /* ---------- 🖼️ The photo wall: up to 4 real photos with a slow, cinematic zoom (tap one to make it big) ---------- */
-async function loadImage(q){
+// Each section of the lecture gets its own photo search. The photos change when the chalkboard moves to the next
+// figure, so the pictures always match what the professor is talking about. All sets load at the start (no waiting),
+// and a photo already shown earlier in the lecture isn't shown again. If a section finds nothing, the last photos stay.
+var photoReq = 0, photoSets = [], photoDone = [], photoShown = -1, photoWant = 0, photoUsed = new Set();
+function startPhotos(L){
+  const my = ++photoReq; photoSets = []; photoDone = []; photoShown = -1; photoWant = 0; photoUsed = new Set();
+  const secs = Math.max(1, (L.answer || []).length), nF = Math.min(secs, 6);
+  const qs = Array.isArray(L.photo_queries) ? L.photo_queries.map(x => String(x || "").trim()) : [];
+  const fallback = qs.find(Boolean) || String(L.image_query || "").trim();
+  const groupQ = [];
+  for (let k = 0; k < nF; k++) { let q = ""; for (let i = 0; i < secs; i++) if (figFor(i, secs) === k && qs[i]) { q = qs[i]; break; } groupQ.push(q || (k === 0 ? fallback : "")); }
+  if (!groupQ.some(Boolean)) return;
+  const cache = {};
+  const get = q => cache[q] || (cache[q] = fetch("/api/images?n=4&q=" + encodeURIComponent(q)).then(r => r.json())
+    .then(d => d.images && d.images.length ? d.images : (d.image ? [d.image] : [])).catch(() => []));
+  groupQ.forEach((q, k) => {
+    if (!q) { photoDone[k] = true; return; }
+    get(q).then(list => {
+      if (my !== photoReq) return;
+      photoSets[k] = { q, list }; photoDone[k] = true;
+      list.slice(0, 4).forEach(im => { try { const i = new Image(); i.src = im.src; } catch(e) {} });   // ready before it's needed
+      photoFor(photoWant);
+    });
+  });
+}
+function photoFor(i){
+  photoWant = i;
+  let k = Math.min(i, photoSets.length - 1);
+  while (k >= 0 && !(photoSets[k] && photoSets[k].list.length)) k--;   // nothing for this section: keep the last photos
+  if (k < 0 || k === photoShown) return;
+  const set = photoSets[k];
+  if (!set.use) {   // first time this set shows: skip photos already used earlier in the lecture
+    const fresh = set.list.filter(im => !photoUsed.has(String(im.src || "").split("?")[0]));
+    set.use = fresh.length ? fresh : set.list;
+    set.use.forEach(im => photoUsed.add(String(im.src || "").split("?")[0]));
+  }
+  photoShown = k;
+  renderWall(set.use, set.q);
+}
+function renderWall(list, q){
   const wall = $("pwall"), cr = $("credit");
   wall.innerHTML = ""; cr.innerHTML = ""; wall.className = "pwall";
   try {
-    const r = await fetch("/api/images?n=4&q=" + encodeURIComponent(q));
-    const d = await r.json();
-    const list = d.images && d.images.length ? d.images : (d.image ? [d.image] : []);
     if (!list.length) return;
     const use = list.length >= 4 ? list.slice(0, 4) : list.length >= 2 ? list.slice(0, 2) : list.slice(0, 1);   // even numbers look best: 4 or 2
     const evenUp = () => {   // a photo that won't load is taken away, keeping an even number
@@ -1725,6 +1765,7 @@ async function loadImage(q){
       wall.appendChild(b); cr.appendChild(line);
     });
     wall.className = "pwall n" + wall.children.length;
+    void wall.offsetWidth; wall.classList.add("swap");   // a soft fade as the photos change
   } catch(e) {}
 }
 
