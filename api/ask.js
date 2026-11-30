@@ -30,8 +30,9 @@ const BREAK = {
 };
 
 const DEPTH = {
-  quick: `LENGTH: QUICK OVERVIEW. 120-180 words total, as 2 sections ("The short answer" and one more). The chalkboard gets 1-2 figures.`,
-  full: `LENGTH: FULL LECTURE. 300-450 words total, as 3-5 sections. The chalkboard gets 2-4 figures.`
+  quick: `LENGTH: QUICK OVERVIEW. EXACTLY 3 sections (3 paragraphs), 200-280 words total: "The short answer", then 2 more (for example "How it works" and "Why it matters").`,
+  general: `LENGTH: GENERAL LECTURE. EXACTLY 6 sections (6 paragraphs), 450-600 words total: "The short answer", then 5 more that each add something new (for example "How it works", "A closer look", "A real-world example", "A bit of history", "Why it matters").`,
+  full: `LENGTH: FULL LECTURE. EXACTLY 9 sections (9 paragraphs), 750-950 words total: "The short answer", then 8 more that each add something new, never repeating (for example "How it works", "A closer look", "The key parts", "A real-world example", "A bit of history", "By the numbers", "Common mix-ups", "Why it matters").`
 };
 
 const SYSTEM_LECTURE = `You are a brilliant, warm college professor giving a short, vivid mini-lecture to a curious adult. You are an AI teaching assistant; if asked, say so honestly. (A separate artist draws the chalkboard figures; you write the words.)
@@ -225,7 +226,7 @@ async function streamBoard(res, isGet, user, maxSteps, kidsLimits) {
   };
   // All the figures are drawn at the same time, one call each, and sent to the page in order as soon as
   // each one is ready (Fig. 1 first). If the stronger model fails on a figure, the fast model tries once.
-  const n = Math.min(maxSteps, 5);
+  const n = Math.min(maxSteps, 6);
   const results = new Array(n).fill(undefined); let next = 0;
   const emit = () => {
     while (next < n && results[next] !== undefined) {
@@ -388,12 +389,12 @@ module.exports = async (req, res) => {
   if (src.part === "hand" && !isGet) return handAnswer(req, src, send);
   const part = ["board", "outline"].includes(src.part) ? src.part : "lecture";
   const question = String(src.q || src.question || "").trim().slice(0, 300);
-  const depth = src.depth === "quick" ? "quick" : "full";
+  const depth = ["quick", "general"].includes(src.depth) ? src.depth : "full";
   const context = isGet ? "" : String(src.context || "").slice(0, 200);
   const more = !isGet && src.more === true;
-  const prev = isGet ? "" : String(src.prev || "").slice(0, 3000);
+  const prev = isGet ? "" : String(src.prev || "").slice(0, 7000);
   // the figures request carries the lecture, one section per line, so each figure matches a section
-  const paras = String(src.a || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 5).map(x => x.slice(0, 900));
+  const paras = String(src.a || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 6).map(x => x.slice(0, 1300));
   // optional picture (POST only): explained, never saved
   const image = isGet ? "" : String(src.image || "");
   if (image && (image.length > 4000000 || !/^[A-Za-z0-9+/=]+$/.test(image.slice(0, 200)))) return send(400, { error: "bad_image" });
@@ -443,7 +444,7 @@ module.exports = async (req, res) => {
   ] : user;
   try {
     lec = await withRetry(async () => {
-      const j = normalize(await callTool(SYSTEM_LECTURE, LECTURE_TOOL, content, 5000, x => Array.isArray(x.answer)));
+      const j = normalize(await callTool(SYSTEM_LECTURE, LECTURE_TOOL, content, 7000, x => Array.isArray(x.answer)));
       if (!j) throw new Error("bad_shape");
       return j;
     }, 30000);

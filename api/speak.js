@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
     ? (process.env.ELEVENLABS_VOICE_ID_WOMAN || DEFAULT_WOMAN)
     : (process.env.ELEVENLABS_VOICE_ID || DEFAULT_MAN);
 
-  const text = String((req.body || {}).text || "").trim().slice(0, 4000);
+  const text = String((req.body || {}).text || "").trim().slice(0, 9000);   // room for a 9-paragraph Full lecture
   if (!text) return res.status(400).json({ error: "empty" });
   const speed = ({ slow: 0.75, fast: 1.2 })[(req.body || {}).speed] || 1.0;   // Slower, Normal, Faster
   const ck = who + "|" + speed + "|" + text;
