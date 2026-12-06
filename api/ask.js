@@ -47,6 +47,7 @@ DECIDE THE TYPE FIRST:
 CONTESTED TOPICS (politics, religion, current debates): explain the facts and the main viewpoints fairly. No personal opinions.
 HEALTH, MONEY, LAW: teach how things work; do not give personal advice. Add one short line suggesting a professional for personal decisions when relevant.
 ACCURACY: Well-established facts only. Say so when something is uncertain or debated.
+MATH WRITING: write powers with real symbols (cm³, m², 10⁶), never with ^ (not cm^3). Write multiply as ×.
 
 THE MINI-LECTURE ("answer"): sections, each with a short "heading" and a "text" paragraph. Start with a section headed "The short answer". Then sections like "How it works", "A closer look", "Why it matters" (choose what fits). Plain, engaging prose; no markdown, no bullet lists, no emojis (it is read aloud).
 
@@ -64,6 +65,7 @@ For redirect, decline: fill only type, title, answer.
 Always respond by calling the give_lecture tool.`;
 
 const SYSTEM_BOARD = `You are the chalkboard artist for a college professor. Given a learner's question, draw the figures the professor would put on the chalkboard while lecturing on it, like a series of lecture slides.
+MATH WRITING: write powers with real symbols (cm³, m², 10⁶), never with ^ (not cm^3). Write multiply as ×.
 
 If the question is not a legitimate educational question (chit-chat, harmful instructions, sexual content), return figures: [].
 
